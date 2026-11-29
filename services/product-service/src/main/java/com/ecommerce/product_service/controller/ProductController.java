@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -30,10 +33,27 @@ public class ProductController {
         return productService.createProduct(request);
     }
 
-    @GetMapping
-    public List<ProductResponse> getAllProducts() {
 
-        return productService.getAllProducts();
+    @GetMapping
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(
+
+            @RequestParam(defaultValue = "0") int page,
+
+            @RequestParam(defaultValue = "10") int size,
+
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+
+            @RequestParam(defaultValue = "DESC") String direction
+
+    ) {
+        return ResponseEntity.ok(
+                productService.getAllProducts(
+                        page,
+                        size,
+                        sortBy,
+                        direction
+                )
+        );
     }
 
     @GetMapping("/{id}")
