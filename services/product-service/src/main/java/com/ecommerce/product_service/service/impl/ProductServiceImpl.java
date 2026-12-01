@@ -16,6 +16,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import java.util.List;
+import com.ecommerce.product_service.repository.specification.ProductSpecification;
+import org.springframework.data.jpa.domain.Specification;
+import java.math.BigDecimal;
+import com.ecommerce.product_service.exception.InsufficientStockException;
 
 @Service
 @Transactional
@@ -44,15 +48,20 @@ public class ProductServiceImpl implements ProductService {
         return mapToResponse(savedProduct);
     }
 
+
     @Override
     @Transactional(readOnly = true)
     public Page<ProductResponse> getAllProducts(
+            String keyword,
+            String category,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
             int page,
             int size,
             String sortBy,
             String direction) {
 
-        // Validate pagination
+        // 1. Validate pagination
         if (page < 0) {
             throw new IllegalArgumentException(
                     "Page number cannot be negative"
@@ -65,7 +74,29 @@ public class ProductServiceImpl implements ProductService {
             );
         }
 
-        // Validate sorting direction
+        // 2. Validate price range
+        if (minPrice != null && minPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Minimum price cannot be negative"
+            );
+        }
+
+        if (maxPrice != null && maxPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Maximum price cannot be negative"
+            );
+        }
+
+        if (minPrice != null
+                && maxPrice != null
+                && minPrice.compareTo(maxPrice) > 0) {
+
+            throw new IllegalArgumentException(
+                    "Minimum price cannot be greater than maximum price"
+            );
+        }
+
+        // 3. Validate sorting direction
         Sort.Direction sortDirection;
 
         try {
@@ -76,7 +107,7 @@ public class ProductServiceImpl implements ProductService {
             );
         }
 
-        // Allow only supported sorting fields
+        // 4. Validate sorting field
         List<String> allowedFields = List.of(
                 "id",
                 "name",
@@ -91,20 +122,36 @@ public class ProductServiceImpl implements ProductService {
             );
         }
 
-        // Create pagination and sorting configuration
+        // 5. Create pageable and sorting configuration
+        Sort sort = Sort.by(sortDirection, sortBy)
+                .and(Sort.by(Sort.Direction.ASC, "id"));
+
         Pageable pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by(sortDirection, sortBy)
+                sort
         );
 
-        // Fetch products from database
-        Page<Product> productPage =
-                productRepository.findAll(pageable);
+        // 6. Build dynamic search conditions
+        Specification<Product> specification =
+                ProductSpecification.searchProducts(
+                        keyword,
+                        category,
+                        minPrice,
+                        maxPrice
+                );
 
-        // Convert Product entities into ProductResponse DTOs
+        // 7. Execute database query
+        Page<Product> productPage =
+                productRepository.findAll(
+                        specification,
+                        pageable
+                );
+
+        // 8. Convert entities into response DTOs
         return productPage.map(this::mapToResponse);
     }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -144,6 +191,40 @@ public class ProductServiceImpl implements ProductService {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
     }
+
+    @Override
+    @Transactional
+    public void reserveStock(Long productId, Integer quantity) {
+
+        // Validate quantity
+        if (quantity == null || quantity < 1) {
+            throw new IllegalArgumentException(
+                    "Quantity must be at least 1"
+            );
+        }
+
+        // Execute atomic stock update
+        int updatedRows =
+                productRepository.reserveStockIfAvailable(
+                        productId,
+                        quantity
+                );
+
+        // No row updated
+        if (updatedRows == 0) {
+
+            // Check whether product exists
+            boolean productExists =
+                    productRepository.existsById(productId);
+
+            if (!productExists) {
+                throw new ProductNotFoundException(productId);
+            }
+
+            throw new InsufficientStockException(productId);
+        }
+    }
+
 
     private ProductResponse mapToResponse(Product product) {
 

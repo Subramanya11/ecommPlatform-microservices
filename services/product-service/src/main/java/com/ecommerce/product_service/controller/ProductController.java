@@ -14,6 +14,10 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.http.ResponseEntity;
+import java.math.BigDecimal;
+import com.ecommerce.product_service.exception.InsufficientStockException;
+import com.ecommerce.product_service.dto.StockReservationRequest;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -37,6 +41,14 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<Page<ProductResponse>> getAllProducts(
 
+            @RequestParam(required = false) String keyword,
+
+            @RequestParam(required = false) String category,
+
+            @RequestParam(required = false) BigDecimal minPrice,
+
+            @RequestParam(required = false) BigDecimal maxPrice,
+
             @RequestParam(defaultValue = "0") int page,
 
             @RequestParam(defaultValue = "10") int size,
@@ -48,6 +60,10 @@ public class ProductController {
     ) {
         return ResponseEntity.ok(
                 productService.getAllProducts(
+                        keyword,
+                        category,
+                        minPrice,
+                        maxPrice,
                         page,
                         size,
                         sortBy,
@@ -76,4 +92,21 @@ public class ProductController {
 
         productService.deleteProduct(id);
     }
+
+    @PostMapping("/{id}/stock/reserve")
+    public ResponseEntity<Void> reserveStock(
+
+            @PathVariable Long id,
+
+            @Valid @RequestBody StockReservationRequest request
+
+    ) {
+        productService.reserveStock(
+                id,
+                request.quantity()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

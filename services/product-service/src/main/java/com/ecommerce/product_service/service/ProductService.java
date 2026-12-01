@@ -6,6 +6,7 @@ import com.ecommerce.product_service.dto.ProductResponse;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 public interface ProductService {
 
@@ -13,6 +14,10 @@ public interface ProductService {
 
 //    List<ProductResponse> getAllProducts();
     Page<ProductResponse> getAllProducts(
+            String keyword,
+            String category,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
             int page,
             int size,
             String sortBy,
