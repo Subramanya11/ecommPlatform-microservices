@@ -32,4 +32,5 @@ public interface ProductService {
     void deleteProduct(Long id);
 
     void reserveStock(Long productId, Integer quantity);
+    void releaseStock(Long productId, Integer quantity);
 }

@@ -225,6 +225,24 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 
+    @Override
+    @Transactional
+    public void releaseStock(Long productId, Integer quantity) {
+
+        if (quantity == null || quantity < 1) {
+            throw new IllegalArgumentException(
+                    "Quantity must be at least 1"
+            );
+        }
+
+        int updatedRows =
+                productRepository.releaseStock(productId, quantity);
+
+        if (updatedRows == 0) {
+            throw new ProductNotFoundException(productId);
+        }
+    }
+
 
     private ProductResponse mapToResponse(Product product) {
 

@@ -23,4 +23,16 @@ public interface ProductRepository
                     @Param("productId") Long productId,
                     @Param("quantity") Integer quantity
             );
+
+            @Modifying
+            @Query("""
+            UPDATE Product p
+            SET p.stockQuantity = p.stockQuantity + :quantity,
+                p.updatedAt = CURRENT_TIMESTAMP
+            WHERE p.id = :productId
+            """)
+            int releaseStock(
+                    @Param("productId") Long productId,
+                    @Param("quantity") Integer quantity
+            );
 }

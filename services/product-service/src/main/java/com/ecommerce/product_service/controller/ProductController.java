@@ -108,5 +108,14 @@ public class ProductController {
 
         return ResponseEntity.noContent().build();
     }
+    @PostMapping("/{id}/stock/release")
+    public ResponseEntity<Void> releaseStock(
+            @PathVariable Long id,
+            @Valid @RequestBody StockReservationRequest request) {
+
+        productService.releaseStock(id, request.quantity());
+
+        return ResponseEntity.noContent().build();
+    }
 
 }
