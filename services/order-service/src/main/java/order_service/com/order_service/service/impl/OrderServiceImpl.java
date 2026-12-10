@@ -1,0 +1,104 @@
+package com.ecommerce.order_service.service.impl;
+
+import com.ecommerce.order_service.client.ProductClient;
+import com.ecommerce.order_service.dto.CreateOrderRequest;
+import com.ecommerce.order_service.dto.OrderResponse;
+import com.ecommerce.order_service.entity.CustomerOrder;
+import com.ecommerce.order_service.entity.OrderStatus;
+import com.ecommerce.order_service.exception.ProductServiceException;
+import com.ecommerce.order_service.repository.OrderRepository;
+import com.ecommerce.order_service.service.OrderService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+public class OrderServiceImpl implements OrderService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(OrderServiceImpl.class);
+
+    private final OrderRepository orderRepository;
+    private final ProductClient productClient;
+
+    public OrderServiceImpl(
+            OrderRepository orderRepository,
+            ProductClient productClient) {
+
+        this.orderRepository = orderRepository;
+        this.productClient = productClient;
+    }
+
+    @Override
+    public OrderResponse createOrder(CreateOrderRequest request) {
+
+        // Step 1: Reserve stock in Product Service
+        productClient.reserveStock(
+                request.productId(),
+                request.quantity()
+        );
+
+        try {
+
+            // Step 2: Prepare order
+            CustomerOrder order = new CustomerOrder();
+
+            order.setProductId(request.productId());
+            order.setQuantity(request.quantity());
+            order.setStatus(OrderStatus.PENDING_PAYMENT);
+
+            // Step 3: Save order in Order DB
+            CustomerOrder savedOrder =
+                    orderRepository.save(order);
+
+            // Step 4: Return response
+            return mapToResponse(savedOrder);
+
+        } catch (RuntimeException ex) {
+
+            // Step 5: Compensate if order saving fails
+            try {
+                productClient.releaseStock(
+                        request.productId(),
+                        request.quantity()
+                );
+
+            } catch (RuntimeException compensationError) {
+
+                log.error(
+                        "Stock compensation failed for product {}. " +
+                                "Manual reconciliation may be required.",
+                        request.productId(),
+                        compensationError
+                );
+
+                ex.addSuppressed(compensationError);
+            }
+
+            throw ex;
+        }
+    }
+
+    @Override
+    public OrderResponse getOrderById(Long orderId) {
+
+        CustomerOrder order = orderRepository.findById(orderId)
+                .orElseThrow(() ->
+                        new RuntimeException("Order not found: " + orderId)
+                );
+
+        return mapToResponse(order);
+    }
+
+    private OrderResponse mapToResponse(CustomerOrder order) {
+
+        return new OrderResponse(
+                order.getId(),
+                order.getProductId(),
+                order.getQuantity(),
+                order.getStatus(),
+                order.getCreatedAt()
+        );
+    }
+}
