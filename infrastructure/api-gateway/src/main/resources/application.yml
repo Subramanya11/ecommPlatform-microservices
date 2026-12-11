@@ -16,6 +16,11 @@ spring:
               predicates:
                 - Path=/api/v1/products/**
 
+            - id: order-service
+              uri: lb://ORDER-SERVICE
+              predicates:
+                - Path=/api/v1/orders/**
+
 
 server:
   port: 8080
