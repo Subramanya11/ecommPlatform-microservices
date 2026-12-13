@@ -1,6 +1,6 @@
-package com.ecommerce.order_service.dto;
+package order_service.com.order_service.dto;
 
-import com.ecommerce.order_service.entity.OrderStatus;
+import order_service.com.order_service.entity.OrderStatus;
 import java.time.LocalDateTime;
 
 public record OrderResponse(

@@ -1,8 +1,8 @@
-package com.ecommerce.order_service.controller;
+package order_service.com.order_service.controller;
 
-import com.ecommerce.order_service.dto.CreateOrderRequest;
-import com.ecommerce.order_service.dto.OrderResponse;
-import com.ecommerce.order_service.service.OrderService;
+import order_service.com.order_service.dto.CreateOrderRequest;
+import order_service.com.order_service.dto.OrderResponse;
+import order_service.com.order_service.service.OrderService;
 
 import jakarta.validation.Valid;
 

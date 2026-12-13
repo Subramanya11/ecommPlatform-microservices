@@ -1,6 +1,6 @@
-package com.ecommerce.order_service.client;
+package order_service.com.order_service.client;
 
-import com.ecommerce.order_service.exception.ProductServiceException;
+import order_service.com.order_service.exception.ProductServiceException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;

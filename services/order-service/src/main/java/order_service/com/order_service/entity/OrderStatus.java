@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.entity;
+package order_service.com.order_service.entity;
 
 public enum OrderStatus {
     PENDING_PAYMENT,

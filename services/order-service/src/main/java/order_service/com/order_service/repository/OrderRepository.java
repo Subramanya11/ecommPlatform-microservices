@@ -1,6 +1,6 @@
-package com.ecommerce.order_service.repository;
+package order_service.com.order_service.repository;
 
-import com.ecommerce.order_service.entity.CustomerOrder;
+import order_service.com.order_service.entity.CustomerOrder;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OrderRepository

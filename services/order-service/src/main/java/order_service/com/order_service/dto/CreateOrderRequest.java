@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.dto;
+package order_service.com.order_service.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

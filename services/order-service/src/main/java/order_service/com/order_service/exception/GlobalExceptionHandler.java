@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.exception;
+package order_service.com.order_service.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

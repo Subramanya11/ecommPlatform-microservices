@@ -1,4 +1,4 @@
-package com.ecommerce.order_service.exception;
+package order_service.com.order_service.exception;
 
 public class ProductServiceException extends RuntimeException {
 

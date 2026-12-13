@@ -1,13 +1,13 @@
-package com.ecommerce.order_service.service.impl;
+package order_service.com.order_service.service.impl;
 
-import com.ecommerce.order_service.client.ProductClient;
-import com.ecommerce.order_service.dto.CreateOrderRequest;
-import com.ecommerce.order_service.dto.OrderResponse;
-import com.ecommerce.order_service.entity.CustomerOrder;
-import com.ecommerce.order_service.entity.OrderStatus;
-import com.ecommerce.order_service.exception.ProductServiceException;
-import com.ecommerce.order_service.repository.OrderRepository;
-import com.ecommerce.order_service.service.OrderService;
+import order_service.com.order_service.client.ProductClient;
+import order_service.com.order_service.dto.CreateOrderRequest;
+import order_service.com.order_service.dto.OrderResponse;
+import order_service.com.order_service.entity.CustomerOrder;
+import order_service.com.order_service.entity.OrderStatus;
+import order_service.com.order_service.exception.ProductServiceException;
+import order_service.com.order_service.repository.OrderRepository;
+import order_service.com.order_service.service.OrderService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

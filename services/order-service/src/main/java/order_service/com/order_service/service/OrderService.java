@@ -1,7 +1,7 @@
-package com.ecommerce.order_service.service;
+package order_service.com.order_service.service;
 
-import com.ecommerce.order_service.dto.CreateOrderRequest;
-import com.ecommerce.order_service.dto.OrderResponse;
+import order_service.com.order_service.dto.CreateOrderRequest;
+import order_service.com.order_service.dto.OrderResponse;
 
 public interface OrderService {
 
