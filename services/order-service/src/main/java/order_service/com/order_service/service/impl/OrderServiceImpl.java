@@ -12,6 +12,9 @@ import order_service.com.order_service.service.OrderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -89,6 +92,45 @@ public class OrderServiceImpl implements OrderService {
                 );
 
         return mapToResponse(order);
+    }
+    @Override
+    @Transactional
+    public OrderResponse cancelOrder(Long orderId) {
+
+        // Step 1: Find order and lock its database row
+        CustomerOrder order = orderRepository
+                .findByIdForUpdate(orderId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Order not found: " + orderId
+                        )
+                );
+
+        // Step 2: Validate order status
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending payment orders can be cancelled"
+            );
+        }
+
+        // Step 3: Restore inventory in Product Service
+        productClient.releaseStock(
+                order.getProductId(),
+                order.getQuantity()
+        );
+
+        // Step 4: Update order status
+        order.setStatus(OrderStatus.CANCELLED);
+
+        // Step 5: Save updated order
+        CustomerOrder updatedOrder =
+                orderRepository.save(order);
+
+        // Step 6: Return updated response
+        return mapToResponse(updatedOrder);
     }
 
     private OrderResponse mapToResponse(CustomerOrder order) {

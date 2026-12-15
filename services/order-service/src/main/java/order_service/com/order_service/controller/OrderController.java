@@ -40,4 +40,13 @@ public class OrderController {
                 orderService.getOrderById(id)
         );
     }
+    @PostMapping("/{orderId}/cancel")
+    public ResponseEntity<OrderResponse> cancelOrder(
+            @PathVariable Long orderId) {
+
+        OrderResponse response =
+                orderService.cancelOrder(orderId);
+
+        return ResponseEntity.ok(response);
+    }
 }
