@@ -9,4 +9,5 @@ public interface OrderService {
 
     OrderResponse getOrderById(Long orderId);
     OrderResponse cancelOrder(Long orderId);
+    OrderResponse confirmOrder(Long orderId);
 }

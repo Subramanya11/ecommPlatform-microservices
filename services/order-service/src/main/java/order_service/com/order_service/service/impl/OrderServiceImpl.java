@@ -132,6 +132,32 @@ public class OrderServiceImpl implements OrderService {
         // Step 6: Return updated response
         return mapToResponse(updatedOrder);
     }
+    @Override
+    @Transactional
+    public OrderResponse confirmOrder(Long orderId) {
+
+        CustomerOrder order = orderRepository
+                .findByIdForUpdate(orderId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Order not found: " + orderId
+                        )
+                );
+
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending payment orders can be confirmed"
+            );
+        }
+
+        order.setStatus(OrderStatus.CONFIRMED);
+
+        CustomerOrder updatedOrder = orderRepository.save(order);
+
+        return mapToResponse(updatedOrder);
+    }
 
     private OrderResponse mapToResponse(CustomerOrder order) {
 
