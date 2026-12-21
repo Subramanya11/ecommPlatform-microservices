@@ -7,6 +7,8 @@ public record OrderResponse(
         Long orderId,
         Long productId,
         Integer quantity,
+        BigDecimal unitPrice,
+        BigDecimal totalAmount,
         OrderStatus status,
         LocalDateTime createdAt
 ) {}

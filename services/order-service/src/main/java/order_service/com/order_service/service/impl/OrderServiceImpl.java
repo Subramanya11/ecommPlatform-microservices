@@ -165,6 +165,8 @@ public class OrderServiceImpl implements OrderService {
                 order.getId(),
                 order.getProductId(),
                 order.getQuantity(),
+                order.getUnitPrice(),
+                order.getTotalAmount(),
                 order.getStatus(),
                 order.getCreatedAt()
         );
