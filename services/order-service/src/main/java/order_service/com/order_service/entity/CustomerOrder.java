@@ -63,6 +63,21 @@ public class CustomerOrder {
     public void setStatus(OrderStatus status) {
         this.status = status;
     }
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
