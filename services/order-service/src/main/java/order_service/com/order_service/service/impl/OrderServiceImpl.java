@@ -3,6 +3,8 @@ package order_service.com.order_service.service.impl;
 import order_service.com.order_service.client.ProductClient;
 import order_service.com.order_service.dto.CreateOrderRequest;
 import order_service.com.order_service.dto.OrderResponse;
+import order_service.com.order_service.dto.ProductDetailsResponse;
+import java.math.BigDecimal;
 import order_service.com.order_service.entity.CustomerOrder;
 import order_service.com.order_service.entity.OrderStatus;
 import order_service.com.order_service.exception.ProductServiceException;
@@ -36,7 +38,36 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderResponse createOrder(CreateOrderRequest request) {
 
-        // Step 1: Reserve stock in Product Service
+        // Step 1: Retrieve product details from Product Service.
+        ProductDetailsResponse product =
+                productClient.getProduct(request.productId());
+
+        // Step 2: Validate product availability.
+        if (!Boolean.TRUE.equals(product.active())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Product is not active"
+            );
+        }
+
+        // Step 3: Validate product price.
+        if (product.price() == null ||
+                product.price().compareTo(BigDecimal.ZERO) < 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Product has an invalid price"
+            );
+        }
+
+        // Step 4: Calculate total amount.
+        BigDecimal unitPrice = product.price();
+
+        BigDecimal totalAmount = unitPrice.multiply(
+                BigDecimal.valueOf(request.quantity())
+        );
+
+        // Step 5: Reserve stock in Product Service.
         productClient.reserveStock(
                 request.productId(),
                 request.quantity()
@@ -44,24 +75,27 @@ public class OrderServiceImpl implements OrderService {
 
         try {
 
-            // Step 2: Prepare order
+            // Step 6: Prepare order.
             CustomerOrder order = new CustomerOrder();
 
             order.setProductId(request.productId());
             order.setQuantity(request.quantity());
+            order.setUnitPrice(unitPrice);
+            order.setTotalAmount(totalAmount);
             order.setStatus(OrderStatus.PENDING_PAYMENT);
 
-            // Step 3: Save order in Order DB
+            // Step 7: Save order in Order DB.
             CustomerOrder savedOrder =
                     orderRepository.save(order);
 
-            // Step 4: Return response
+            // Step 8: Return response.
             return mapToResponse(savedOrder);
 
         } catch (RuntimeException ex) {
 
-            // Step 5: Compensate if order saving fails
+            // Step 9: Release reserved stock if order saving fails.
             try {
+
                 productClient.releaseStock(
                         request.productId(),
                         request.quantity()

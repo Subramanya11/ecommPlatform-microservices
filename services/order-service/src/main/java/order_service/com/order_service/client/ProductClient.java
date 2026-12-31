@@ -1,6 +1,6 @@
 package order_service.com.order_service.client;
 
-import com.ecommerce.product_service.dto.ProductResponse;
+import order_service.com.order_service.dto.ProductDetailsResponse;
 import order_service.com.order_service.exception.ProductServiceException;
 
 import org.springframework.stereotype.Component;
@@ -19,7 +19,7 @@ public class ProductClient {
     }
 
     // NEW METHOD: Retrieve product details from Product Service.
-    public ProductResponse getProduct(Long productId) {
+    public ProductDetailsResponse getProduct(Long productId) {
 
         return restClient.get()
                 .uri(
@@ -27,7 +27,7 @@ public class ProductClient {
                         productId
                 )
                 .retrieve()
-                .body(ProductResponse.class);
+                .body(ProductDetailsResponse.class);
     }
 
     public void reserveStock(Long productId, Integer quantity) {
